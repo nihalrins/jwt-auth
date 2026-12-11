@@ -1,7 +1,9 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from JsonWebtoken;
- import User from '../models/User.js';
+import User from '../models/User.js';
+
+
 
 
  const router=express.Router();
@@ -70,6 +72,25 @@ router.post('/login',async(req,res)=>{
     })
   }
 
+})
+
+router.get('/profile',authMiddleware,async(req,res)=>{
+   try{
+     const user=await User.findById(req.user.id).select('-password');
+     if(!user){
+      return res.status(404).json({
+         message:"User not Found "
+      })
+     }
+     res.json({
+       message:"Profile accessed succesfully",
+       user
+     })
+   }catch(error){
+    res.status(500).json({
+       message:error.message
+    })
+   }
 })
 
  export default router;
